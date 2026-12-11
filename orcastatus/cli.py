@@ -12,7 +12,8 @@ from .progress import RUNNING, assess
 from .report import format_summary
 
 
-def parse_args(argv=None):
+def build_parser():
+    """The :mod:`argparse` parser for the ``orcastatus`` command."""
     p = argparse.ArgumentParser(prog="orcastatus", description="Track and summarise an ORCA calculation.")
     p.add_argument("directory", nargs="?", default=".", help="job directory (default: current)")
     p.add_argument("-i", "--input", help="ORCA input file (default: auto-detect)")
@@ -25,7 +26,12 @@ def parse_args(argv=None):
     p.add_argument("--stale", type=float, default=30, metavar="MIN",
                    help="minutes without output before a job is considered stopped (default 30)")
     p.add_argument("--json", action="store_true", help="print all parsed data as JSON")
-    return p.parse_args(argv)
+    return p
+
+
+def parse_args(argv=None):
+    """Parse command-line arguments (``sys.argv[1:]`` when ``argv`` is ``None``)."""
+    return build_parser().parse_args(argv)
 
 
 def collect(args):
@@ -79,6 +85,7 @@ def run_once(args, opened=False):
 
 
 def main(argv=None):
+    """Entry point of the ``orcastatus`` command; returns the exit code."""
     args = parse_args(argv)
     try:
         if not args.watch:

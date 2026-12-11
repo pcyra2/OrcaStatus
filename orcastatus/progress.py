@@ -11,6 +11,7 @@ from datetime import datetime
 from pathlib import Path
 from statistics import fmean, linear_regression
 
+#: The five job states returned by :func:`job_status` (``state["status"]``).
 RUNNING, COMPLETED, NOT_CONVERGED, FAILED, STOPPED = (
     "RUNNING", "COMPLETED", "COMPLETED (NOT CONVERGED)", "FAILED", "STOPPED/KILLED")
 
@@ -110,6 +111,7 @@ def opt_metric(cycle):
 
 
 def estimate_opt(opt, elapsed_s):
+    """Estimate for a geometry optimisation from the worst value/tolerance ratio per cycle (:func:`opt_metric`)."""
     done_cycles = [c for c in opt["cycles"] if c["criteria"]]
     done = len(done_cycles)
     max_left = (opt["maxiter"] - done) if opt["maxiter"] else None
@@ -121,6 +123,7 @@ def estimate_opt(opt, elapsed_s):
 
 
 def estimate_scf(data, elapsed_s):
+    """Estimate for the current SCF from ``|ΔE|`` against ``TolE``."""
     rows = data["scf"]
     done = len(rows)
     max_left = (data["scf_maxiter"] - done) if data["scf_maxiter"] else None
@@ -130,6 +133,7 @@ def estimate_scf(data, elapsed_s):
 
 
 def estimate_cc(cc, elapsed_s):
+    """Estimate for the coupled-cluster iterations from the residual; the (T) step is not included."""
     it = cc["iterations"]
     done = len(it)
     max_left = (cc["maxiter"] - done) if cc["maxiter"] else None
@@ -139,6 +143,7 @@ def estimate_cc(cc, elapsed_s):
 
 
 def estimate_sp(spec, data, elapsed_s):
+    """Estimate for a single point: CC iterations once they have started, otherwise the SCF."""
     cc = data.get("cc")
     if cc and cc["iterations"]:
         return estimate_cc(cc, elapsed_s)
@@ -149,6 +154,7 @@ def estimate_sp(spec, data, elapsed_s):
 
 
 def estimate_neb(neb, elapsed_s):
+    """Estimate for a NEB from ``max|Fp|`` (and ``max|F(CI)|`` once the climbing image is on)."""
     it = neb["iterations"]
     done = len(it)
     thr = neb["threshold_max_fp"] or 0.005
@@ -159,6 +165,11 @@ def estimate_neb(neb, elapsed_s):
 
 
 def estimate_irc(irc, elapsed_s):
+    """Estimate for an IRC from ``max|G|`` of the current branch.
+
+    When both directions are requested and the backward branch has not started, it is assumed to
+    take as many steps as the forward one.
+    """
     fwd, bwd = irc["forward"], irc["backward"]
     current = bwd or fwd
     done = len(fwd) + len(bwd)
@@ -174,6 +185,7 @@ def estimate_irc(irc, elapsed_s):
 
 
 def estimate_scan(scan, elapsed_s):
+    """Estimate for a relaxed scan: steps left times the mean step time, plus the current step."""
     steps, total = scan["steps"], scan["total_steps"]
     if scan["done"] or not steps or not total:
         return _estimate(len(steps), 0 if scan["done"] else None, None)

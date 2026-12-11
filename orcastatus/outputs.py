@@ -9,7 +9,9 @@ from pathlib import Path
 
 from .textparse import NUM, between, find_all, find_last, split_on, strip_input_echo, table_rows
 
+#: Regex for lines that count as ORCA errors.
 ERROR_PATTERNS = r"(Error \(|ERROR|ABORTING|aborting the run|SCF NOT CONVERGED|did not converge|Unable to converge)"
+#: Substrings of error-like lines that are not real errors.
 HARMLESS = ("lambda equations have not converged",)
 F = float
 
@@ -251,10 +253,13 @@ def coupled_cluster(text):
     }
 
 
-# Text that starts each later stage of a compound job (stage runs from there on).
+#: Banner that starts the TS optimisation of a compound job.
 TS_BANNER = r"\*\s+TS OPTIMIZATION\s+\*"
+#: ``{(job_type, stage): regex}``: where a later stage of a compound job starts; the stage is
+#: parsed from the text after the match and is absent from ``data["stages"]`` until it appears.
 STAGE_START = {("neb-ts", "optts"): TS_BANNER, ("scants", "optts"): TS_BANNER}
 
+#: ``{stage: f(text, out_path) -> dict}``: the extractor that fills ``data["stages"][stage]``.
 STAGE_EXTRACTORS = {
     "opt": lambda text, out: opt_cycles(text),
     "optts": lambda text, out: opt_cycles(text),

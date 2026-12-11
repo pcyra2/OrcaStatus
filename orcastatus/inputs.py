@@ -4,9 +4,12 @@ from pathlib import Path
 
 from .textparse import NUM, find_last
 
+#: ``!`` keywords that request a geometry optimisation.
 OPT_KEYWORDS = {"OPT", "COPT", "ZOPT", "GDIISOPT", "LOOSEOPT", "NORMALOPT",
                 "TIGHTOPT", "VERYTIGHTOPT", "SLOPPYOPT"}
+#: ``!`` keywords that request a frequency calculation (adds a trailing ``"freq"`` stage).
 FREQ_KEYWORDS = {"FREQ", "NUMFREQ", "ANFREQ"}
+#: Keywords matching this pattern mark a correlated (MP2/CC) job: ``spec["is_cc"]``.
 CC_PATTERN = re.compile(r"MP2|MP3|CCSD|QCISD|CEPA|CISD|DLPNO")
 
 

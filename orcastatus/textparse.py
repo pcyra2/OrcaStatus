@@ -1,7 +1,8 @@
 """Small regex helpers shared by the input and output parsers."""
 import re
 
-NUM = r"[-+]?\d+\.?\d*(?:[eE][-+]?\d+)?"  # any float/int literal
+#: Regex for any float or int literal (sign and exponent optional).
+NUM = r"[-+]?\d+\.?\d*(?:[eE][-+]?\d+)?"
 
 
 def _cast(match, cast):

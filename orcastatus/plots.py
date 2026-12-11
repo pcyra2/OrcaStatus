@@ -4,6 +4,7 @@ import sys
 import webbrowser
 from pathlib import Path
 
+#: Conversion factor from Hartree to kcal/mol.
 HARTREE_TO_KCAL = 627.5095
 
 
@@ -19,6 +20,7 @@ def _panel(title, xlabel, ylabel, traces, log=False, hline=None):
 
 # ---- panels per stage (reused by several job types) -------------------------------------------
 def scf_panels(data):
+    """Panels for the current SCF: energy and ``|ΔE|`` (log scale) against iteration."""
     rows = data["scf"]
     if not rows:
         return []
@@ -29,6 +31,7 @@ def scf_panels(data):
 
 
 def cc_panels(cc):
+    """Panels for the CC iterations: correlation energy and residual (log scale)."""
     it = cc["iterations"]
     if not it:
         return []
@@ -39,6 +42,7 @@ def cc_panels(cc):
 
 
 def opt_panels(opt, label="Optimisation"):
+    """Panels for an optimisation: relative energy, value/tolerance per criterion and the TS-mode eigenvalue."""
     cycles = [c for c in opt["cycles"] if c["energy"] is not None]
     if not cycles:
         return []
@@ -59,6 +63,7 @@ def opt_panels(opt, label="Optimisation"):
 
 
 def neb_panels(neb):
+    """Panels for a NEB: the path profile and the force convergence."""
     panels = []
     prof = neb["profile"]
     if prof:
@@ -81,6 +86,7 @@ def neb_panels(neb):
 
 
 def irc_panels(irc):
+    """Panel for an IRC: energy along the path relative to the TS (or the start while running)."""
     if irc["path"]:
         ts = next((p["step"] for p in irc["path"] if p["ts"]), irc["path"][0]["step"])
         x = [p["step"] - ts for p in irc["path"]]
@@ -97,6 +103,7 @@ def irc_panels(irc):
 
 
 def scan_panels(scan):
+    """Panel for a relaxed scan: relative energy against the scan coordinate (or step for 2D scans)."""
     one_d = len(scan["parameters"]) <= 1
     if scan["results"] and one_d:
         x, e = [r[0] for r in scan["results"]], [r[-1] for r in scan["results"]]
@@ -173,6 +180,7 @@ def export(fig, base, refresh=None):
 
 
 def has_display():
+    """True on macOS/Windows, or on Linux when ``DISPLAY`` or ``WAYLAND_DISPLAY`` is set."""
     return sys.platform in ("darwin", "win32") or bool(os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY"))
 
 

@@ -1,5 +1,9 @@
 # OrcaStatus
 
+[![docs](https://github.com/pcyra2/OrcaStatus/actions/workflows/docs.yml/badge.svg)](https://pcyra2.github.io/OrcaStatus/)
+
+**Documentation:** https://pcyra2.github.io/OrcaStatus/
+
 Track, summarise and plot [ORCA](https://www.faccts.de/orca/) quantum chemistry jobs, while they run or after they finish.
 
 Run `orcastatus` inside a job directory. It does the following:
@@ -32,6 +36,7 @@ Run `orcastatus` inside a job directory. It does the following:
 ```bash
 pip install -e .            # plotly only (HTML output)
 pip install -e .[export]    # + kaleido for PNG/PDF (needs Chrome/Chromium)
+pip install -e .[docs]      # + Sphinx, to build the docs locally
 ```
 
 ## Usage

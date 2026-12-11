@@ -1,12 +1,14 @@
 """Plain-text summary of a job."""
 from .plots import HARTREE_TO_KCAL
 
+#: Human-readable name for each ``spec["job_type"]``.
 JOB_NAMES = {"sp": "Single point", "opt": "Geometry optimisation", "optts": "TS optimisation",
              "freq": "Frequencies", "neb": "NEB", "neb-ts": "NEB-TS", "irc": "IRC",
              "scan": "Relaxed surface scan", "scants": "Scan + TS optimisation"}
 
 
 def hms(seconds):
+    """Format seconds as ``[Nd ]HH:MM:SS`` (``"unknown"`` for ``None``)."""
     if seconds is None:
         return "unknown"
     seconds = int(round(seconds))
@@ -34,6 +36,7 @@ def _e(value, unit="Eh"):
 
 
 def opt_lines(opt, label):
+    """Summary lines for an opt/optts stage: cycle count, energy and the last convergence table."""
     cycles = opt["cycles"]
     if not cycles:
         return [f"\n== {label}: no cycles yet"]
@@ -55,6 +58,7 @@ def opt_lines(opt, label):
 
 
 def freq_lines(freq):
+    """Summary lines for a freq stage: modes, imaginary frequencies and thermochemistry."""
     if not freq:
         return []
     imag = ", ".join(f"{f:.1f}" for f in freq["imaginary"]) or "none"
@@ -67,6 +71,7 @@ def freq_lines(freq):
 
 
 def neb_lines(neb):
+    """Summary lines for a NEB stage: iteration, forces, climbing image and barrier."""
     it = neb["iterations"][-1] if neb["iterations"] else None
     barrier = max((p["de_kcal"] for p in neb["path"]), default=None)
     if barrier is None and neb["profile"]:
@@ -81,6 +86,7 @@ def neb_lines(neb):
 
 
 def irc_lines(irc):
+    """Summary lines for an IRC stage: steps per branch and end points relative to the TS."""
     rows = [("Direction", irc["direction"]), ("Forward steps", len(irc["forward"])),
             ("Backward steps", len(irc["backward"])), ("Converged branches", irc["converged_directions"])]
     if irc["path"]:
@@ -94,6 +100,7 @@ def irc_lines(irc):
 
 
 def scan_lines(scan):
+    """Summary lines for a scan stage, including the table of finished steps."""
     done = [s for s in scan["steps"] if s["energy"] is not None]
     lines = _section("Relaxed surface scan", [
         ("Parameters", "; ".join(f"{p[0]} ({p[1].strip()}) x{p[2]}" for p in scan["parameters"])),
@@ -108,6 +115,7 @@ def scan_lines(scan):
 
 
 def cc_lines(cc):
+    """Summary lines for ``data["cc"]``: MP2, CC iterations, T1 diagnostic and (T)."""
     last = cc["iterations"][-1] if cc["iterations"] else None
     return _section("Correlated method", [
         ("E(MP2) correlation", _e(cc["mp2"])),
@@ -117,6 +125,7 @@ def cc_lines(cc):
         ("E(CCSD)", _e(cc["e_ccsd"])), ("Triples (T)", _e(cc["triples"])), ("E(CCSD(T))", _e(cc["e_ccsd_t"]))])
 
 
+#: ``{stage: f(stage_data) -> list[str]}``: the summary section for each stage.
 STAGE_LINES = {"opt": lambda s: opt_lines(s, "Geometry optimisation"),
                "optts": lambda s: opt_lines(s, "TS optimisation"),
                "freq": freq_lines, "neb": neb_lines, "irc": irc_lines, "scan": scan_lines, "sp": lambda s: []}
