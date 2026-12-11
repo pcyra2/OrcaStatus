@@ -1,0 +1,8 @@
+! B3LYP def2-SVP IRC
+%pal nprocs 4 end
+%maxcore 1000
+%irc
+  MaxIter 40
+  InitHess calc_anfreq
+end
+* xyzfile 0 1 ts.xyz
