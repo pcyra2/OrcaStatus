@@ -1,0 +1,6 @@
+/* sphinxcontrib-mermaid stretches every flowchart to the full page width, which makes narrow charts
+   very tall. Cap the height; the chart keeps its aspect ratio, and the ⛶ button still opens it full size. */
+.mermaid-container > pre.mermaid > svg,
+pre.mermaid > svg {
+  max-height: 1300px;
+}

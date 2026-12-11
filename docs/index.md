@@ -1,5 +1,8 @@
 # OrcaStatus
 
+[![tests](https://github.com/pcyra2/OrcaStatus/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/pcyra2/OrcaStatus/actions/workflows/tests.yml)
+[![coverage](https://img.shields.io/endpoint?url=https://pcyra2.github.io/OrcaStatus/coverage-badge.json)](https://pcyra2.github.io/OrcaStatus/testing.html)
+
 **OrcaStatus** tracks, summarises and plots [ORCA](https://www.faccts.de/orca/) quantum chemistry jobs,
 while they run or after they finish. Run `orcastatus` inside a job directory and it will:
 
@@ -33,6 +36,7 @@ library
 :maxdepth: 2
 :caption: Reference
 
+how-it-works
 data-model
 api/index
 ```
@@ -42,6 +46,7 @@ api/index
 :caption: Developer guide
 
 developer
+testing
 ```
 
 ## Indices

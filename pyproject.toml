@@ -12,8 +12,8 @@ dependencies = ["plotly>=5"]
 
 [project.optional-dependencies]
 export = ["kaleido>=1"]
-test = ["pytest"]
-docs = ["sphinx>=7", "furo", "myst-parser", "sphinx-argparse"]
+test = ["pytest", "pytest-cov"]
+docs = ["sphinx>=7", "furo", "myst-parser", "sphinx-argparse", "sphinxcontrib-mermaid"]
 
 [project.scripts]
 orcastatus = "orcastatus.cli:main"

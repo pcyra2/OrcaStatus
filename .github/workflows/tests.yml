@@ -1,0 +1,45 @@
+# Run the test suite on every supported Python version. The README "tests" badge shows this workflow.
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pytest:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.11", "3.12", "3.13"]
+    steps:
+      # This repository uses SHA-256 object IDs, which actions/checkout cannot fetch
+      # ("couldn't find remote ref <64-char id>"), so fetch the commit into a SHA-256 repository by hand.
+      - name: Check out (SHA-256 repository)
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          git init --quiet --object-format=sha256 .
+          git remote add origin "${{ github.server_url }}/${{ github.repository }}.git"
+          AUTH=$(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)
+          git -c http.extraheader="AUTHORIZATION: basic $AUTH" fetch --quiet --depth 1 origin "${{ github.sha }}"
+          git checkout --quiet --detach FETCH_HEAD
+          git log -1 --format='Checked out %H (%s)'
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - name: Install package and test dependencies
+        run: pip install -e .[test]
+      - name: Run tests
+        run: python -m pytest -q --cov=orcastatus --cov-report=term
