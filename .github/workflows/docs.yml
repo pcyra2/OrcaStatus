@@ -19,7 +19,19 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      # This repository uses SHA-256 object IDs (git init --object-format=sha256). actions/checkout
+      # creates a SHA-1 repository and fails with "couldn't find remote ref <64-char id>", so fetch
+      # the commit by hand into a SHA-256 repository instead.
+      - name: Check out (SHA-256 repository)
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          git init --quiet --object-format=sha256 .
+          git remote add origin "${{ github.server_url }}/${{ github.repository }}.git"
+          AUTH=$(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)
+          git -c http.extraheader="AUTHORIZATION: basic $AUTH" fetch --quiet --depth 1 origin "${{ github.sha }}"
+          git checkout --quiet --detach FETCH_HEAD
+          git log -1 --format='Checked out %H (%s)'
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
